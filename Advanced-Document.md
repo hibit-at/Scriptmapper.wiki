@@ -1,5 +1,22 @@
 ここでは、READMEで説明しきれなかった、より発展的な内容を解説します。
 
+# dpos コマンド及び q コマンド
+
+これらのコマンドでは、ブックマーク内で細かいパラメータを設定することができます。
+
+- dpos では、x,y,z 座標と FOV
+- q では、x,y,z 座標及びカメラの回転角度と FOV
+
+を指定することができます。
+ブックマーク内の記述は長くなりますが、オリジナルコマンドなしで細かい位置調整が可能にあんります。
+特に、q コマンドは[Chromapper-Cameramovement](https://github.com/rynan4818/ChroMapper-CameraMovement) との併用により、エディタ上で見てる画角をそのまま反映することができます。
+
+ex) `dpos_0_0.5_-2_40`...x,y,z 座標がそれぞれ 0,0.5,-2、視野角 40 の画角を返します。角度はアバターの頭部を向くように自動で制御されます。
+
+ex) `q_0_0.5_-2_-10_0_0_40`...7つのパラメータはそれぞれ、x,y,z 座標、カメラの x,y,z 角度（非ラジアン）、視野角を表します。
+
+もちろん、q コマンドを2つつなげて連続的に移動させることも可能です。
+
 # Easeコマンド
 
 startの座標からendの座標に行く時、通常は直線的に移動します。
@@ -9,9 +26,9 @@ startの座標からendの座標に行く時、通常は直線的に移動しま
 ScriptMapperでは、この移動に緩急をつけること（イージング）を擬似的に実現することができます。
 また、CameraScriptでサポートされているイージング（Ease-in-out）だけでなく、様々なEase-inやEase-outを行うことができます。
 
-`center1,diagb3`...前方1mの位置から斜め後方3mの位置まで直線的に移動します。
+ex) `center1,diagb3`...前方1mの位置から斜め後方3mの位置まで直線的に移動します。
 
-`center1,diagb3,OCubic`...前方1mの位置から斜め後方3mの位置まで、イーズアウト（動作の始まりは速く、動作の終わりは緩やか）になります。
+ex) `center1,diagb3,OCubic`...前方1mの位置から斜め後方3mの位置まで、イーズアウト（動作の始まりは速く、動作の終わりは緩やか）になります。
 
 ## Easeコマンドの種類
 
@@ -40,6 +57,62 @@ easetypes = ['InSine','OutSine','InOutSine','InCubic','OutCubic','InOutCubic',
 Q, rotateコマンドやvibroコマンドをイージングすることは可能ですか？
 
 A, 現状では不可能です。
+
+# 特殊トランジション
+
+Ver 1.07 以降は Ease コマンドの位置に「rot」「vib」を表記することにより、特殊なトランジションが可能になりました。
+
+## rot
+
+画角 A から画角 B まで回転しながら移動させることができます。
+
+<html>
+<body>
+<!--StartFragment-->
+
+パラメータ | 説明
+-- | --
+n | 回転数を指定する。真上から見て正の数は反時計周り、負の数は時計回り。0は無効。1とすると、startからendへ反時計周りに回転移動する。2とすると、startからendへ反時計周りに回転移動した後さらに1回転する(＝endを2回通過する)。
+o | 公式版rotateコマンドのoパラメータと同じ。
+
+<!--EndFragment-->
+
+</body>
+</html>
+
+ex) `center3,side3,rot1_0`（center3の位置からside3の位置まで反時計周りに回転しながら移動）
+
+## vib
+
+画角 A から画角 B まで振動しながら移動させることができます。（手ブレ表現を想定）
+パラメータは振動周期になります。
+
+ex) `diagf3,center2,vib1/2`（diagf3の位置からcenter2の位置まで周期1/2でvibroしながら移動）
+
+# rotate 拡張パラメータ
+
+rotate のパラメータは、追加で指定し、回転の始まりや終わり、半径の変化等を表現することができます。
+
+<html>
+<body>
+<!--StartFragment--><p dir="auto" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 16px; color: rgb(36, 41, 47); font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;; font-size: 16px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">コマンド書式:<span> </span><code style="box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;, monospace; font-size: 13.6px; padding: 0.2em 0.4em; margin: 0px; background-color: var(--color-neutral-muted); border-radius: 6px;">rotate[r1],[h1],[a],[o],[s1],[j],[w],[r2],[h2],[s1]</code></p>
+
+パラメータ | 説明
+-- | --
+r1 | カメラが回転する半径 (m)
+h1 | カメラの高さ (m)
+a | カメラが向く方向の、垂直方向の位置 (m)
+o | カメラの回転の中心及びカメラが向く方向の、前後方向の位置 (m)
+s1 | カメラ自体の傾き
+j | プレイヤーの背中側を0度とし、真上から見て反時計回りを正方向として角度を指定する。(非ラジアン)
+w | jパラメータで指定した開始角度から何度分だけ回転するか指定する。負の数の場合は真上から見て時計回りになる。
+r2 | 半径が回転しながらr1からr2へ変化する
+h2 | 高さが回転しながらh1からh2へ変化する
+s2 | カメラの傾きが回転しながらs1からs2へ変化する
+
+<!--EndFragment-->
+</body>
+</html>
 
 # 環境コマンド
 
@@ -78,18 +151,14 @@ FOVや身長設定といった、大元となるパラメーターを設定し�
 
 `fill`コマンドに含まれるテキストは、`!`がイテレーション（反復回数）、`?`が乱数として解釈されます。これを利用して簡易的な関数を作ることができます。
 
-`fill1,center1+!`...1グリッドの間隔で、`center1`,`center2`,`center3`...というスクリプトが設定されます。
+ex) `fill1,center1+!`...1グリッドの間隔で、`center1`,`center2`,`center3`...というスクリプトが設定されます。
 
 イテレーションは0から始まります。これは`fill`コマンドに限りませんが、パラメーターは分数や少数のみならず一般的な計算式が使えます。内部的には、Pythonのeval関数で評価された結果が返されます。これを利用して、例えば以下のようなトリッキーな実装も可能です。
 
-`fill1,center2*(-1)**!`...1グリッドの間隔で、`center2`,`center-2`,`center2`...というスクリプトが設定されます。
+ex) `fill1,center2*(-1)**!`...1グリッドの間隔で、`center2`,`center-2`,`center2`...というスクリプトが設定されます。
 
 # ほか発展的なFAQ
 
 Q,プリセットコマンドとオリジナルコマンドはどちらが優先しますか。
 
 A,オリジナルコマンドが優先されます。内部的には、前方一致でオリジナルコマンドが一致した時点でオリジナルコマンドを返します。
-
-Q,`rotate`コマンドで、回転を途中で終わらせることはできますか。
-
-A,`fill1/2,stop,turn10`といったコマンドによって擬似的な回転を実現できます。この場合、開始角度は直前の座標によって決まり、移動角度はfillとturnのパラメーターによって決まります。
